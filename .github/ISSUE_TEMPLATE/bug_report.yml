@@ -1,0 +1,52 @@
+name: Bug Report
+description: Report a bug or unexpected behavior in RayLink
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please remove any Discord bot tokens, passwords, or webhook URLs before submitting.
+  - type: input
+    id: raylink-version
+    attributes:
+      label: RayLink Version
+      placeholder: "e.g., 1.1"
+    validations:
+      required: true
+  - type: input
+    id: mc-version
+    attributes:
+      label: Minecraft Version & Server Software
+      placeholder: "e.g., Paper 26.3, Folia 1.21.11"
+    validations:
+      required: true
+  - type: input
+    id: java-version
+    attributes:
+      label: Java Version
+      placeholder: "e.g., Java 21 or Java 25"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the bug and include any ERR-XXXX reference code if shown.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Run /...
+        2. Do ...
+        3. See error ...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant Logs (sanitized)
+      render: text

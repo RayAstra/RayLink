@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RayLink — Discord Bridge &amp; Verification for Minecraft</title>
+  <meta name="description" content="Discord account verification, bi-directional chat bridge, role and nickname sync, LinkGuard, menus, and optional moderation tools for Paper and Folia 1.21–26.4.1." />
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #121620;
+      --surface-2: #171c28;
+      --border: #232a3a;
+      --text: #e6ebf2;
+      --muted: #98a2b3;
+      --accent: #5865f2;
+      --accent-soft: rgba(88, 101, 242, 0.14);
+      --ok: #3fb950;
+      --ok-soft: rgba(63, 185, 80, 0.12);
+      --warn: #d29922;
+      --radius: 10px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: radial-gradient(900px 420px at 50% -80px, rgba(88,101,242,0.16), transparent 65%), var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: #8c9eff; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 14, 20, 0.8);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 14px;
+    }
+
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+
+    .hero {
+      padding: 72px 0 48px;
+      text-align: left;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .badge {
+      font-size: 12px;
+      font-family: var(--mono);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+    }
+
+    .badge.ok {
+      border-color: rgba(63,185,80,0.35);
+      background: var(--ok-soft);
+      color: #6ee787;
+    }
+
+    .badge.accent {
+      border-color: rgba(88,101,242,0.4);
+      background: var(--accent-soft);
+      color: #aeb8ff;
+    }
+
+    h1 {
+      font-size: clamp(32px, 5vw, 52px);
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      margin: 0 0 16px;
+    }
+
+    .subtitle {
+      font-size: 18px;
+      color: var(--muted);
+      max-width: 680px;
+      margin: 0 0 28px;
+    }
+
+    .cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-2);
+      border-color: #364159;
+      text-decoration: none;
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn.primary:hover {
+      background: #4752c4;
+      border-color: #4752c4;
+    }
+
+    section {
+      padding: 36px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    h2 {
+      font-size: 22px;
+      letter-spacing: -0.015em;
+      margin: 0 0 8px;
+    }
+
+    .section-lead {
+      color: var(--muted);
+      font-size: 15px;
+      margin: 0 0 22px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    .card h3 {
+      margin: 0 0 6px;
+      font-size: 15px;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: var(--surface-2);
+    }
+
+    code {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      background: rgba(255,255,255,0.06);
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: #d6e2ff;
+    }
+
+    pre {
+      margin: 0;
+      padding: 16px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: #0e121a;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.55;
+      color: #dbe3f0;
+    }
+
+    ol.steps {
+      margin: 0;
+      padding-left: 20px;
+      color: var(--muted);
+      font-size: 14.5px;
+    }
+
+    ol.steps li { margin-bottom: 8px; }
+    ol.steps strong { color: var(--text); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0 42px;
+      color: var(--muted);
+      font-size: 13px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .nav-links a.hide-sm { display: none; }
+      .hero { padding-top: 48px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="#">
+        <span class="brand-dot" aria-hidden="true"></span>
+        RayLink
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a class="hide-sm" href="#features">Features</a>
+        <a class="hide-sm" href="#versions">Versions</a>
+        <a class="hide-sm" href="#commands">Commands</a>
+        <a class="hide-sm" href="#install">Setup</a>
+        <a href="https://github.com/RayAstra/RayLink/issues">Issues</a>
+        <a href="https://github.com/RayAstra/RayLink">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="hero">
+      <div class="badges">
+        <span class="badge accent">v1.1 (Beta)</span>
+        <span class="badge ok">Paper &amp; Folia</span>
+        <span class="badge">Minecraft 1.21 – 26.4.1</span>
+        <span class="badge">Java 21 / 25</span>
+      </div>
+      <h1>Discord linking and chat bridge built for modern Minecraft servers.</h1>
+      <p class="subtitle">
+        Verify players with click-to-copy codes, sync roles and nicknames, bridge chat and server events,
+        enforce LinkGuard rules, and manage everything from clean in-game menus.
+      </p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/RayAstra/RayLink/releases">Releases</a>
+        <a class="btn" href="https://github.com/RayAstra/RayLink/issues/new/choose">Report a Bug</a>
+        <a class="btn" href="https://github.com/RayAstra/RayLink/discussions">Discussions</a>
+        <a class="btn" href="#install">Installation Guide</a>
+      </div>
+    </div>
+
+    <section id="features">
+      <h2>Features</h2>
+      <p class="section-lead">Everything needed to keep your Minecraft and Discord communities connected without slowing down ticks.</p>
+      <div class="grid">
+        <div class="card">
+          <h3>Account Verification</h3>
+          <p>Click-to-copy codes generated with <code>/link</code>. Players redeem via Discord slash command <code>/link &lt;code&gt;</code> or direct message, with expiry, cooldowns, and brute-force lockouts.</p>
+        </div>
+        <div class="card">
+          <h3>LinkGuard Modes</h3>
+          <p>Choose between <code>restrict</code> (freeze until verified), <code>grace</code> (timed onboarding window), or <code>kick</code> (reject unlinked logins, optionally showing their code).</p>
+        </div>
+        <div class="card">
+          <h3>Bi-Directional Chat Bridge</h3>
+          <p>Relay messages both ways with mention protection, per-user rate limits, length caps, and optional embeds with player avatars.</p>
+        </div>
+        <div class="card">
+          <h3>Role &amp; Nickname Sync</h3>
+          <p>Assign a verified Discord role on link, remove it on unlink, sync Minecraft names as nicknames, and optionally map LuckPerms groups to Discord roles.</p>
+        </div>
+        <div class="card">
+          <h3>Player &amp; Admin Menus</h3>
+          <p>Clean GUIs for players (<code>/link gui</code>) and staff (<code>/raylink gui</code>), including live bot health, TPS/MSPT, reload, and a paginated accounts browser.</p>
+        </div>
+        <div class="card">
+          <h3>Event Relay &amp; Audit Logs</h3>
+          <p>Post server start/stop, joins, quits, deaths, and advancements to Discord, with separate admin audit embeds for links, unlinks, and remote console calls.</p>
+        </div>
+        <div class="card">
+          <h3>Opt-In Remote Console</h3>
+          <p>Disabled by default. When locked to your guild and admin roles, exposes allowlisted <code>/console</code> commands and sanitized <code>/logs</code> viewing in Discord.</p>
+        </div>
+        <div class="card">
+          <h3>Storage &amp; Integrations</h3>
+          <p>SQLite (default with automatic backups), MySQL/MariaDB pooling, or YAML fallback. Optional PlaceholderAPI, Vault rewards, and LuckPerms hooks.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="versions">
+      <h2>Supported Versions</h2>
+      <p class="section-lead">One universal JAR runs across Minecraft <code>1.21</code> through <code>26.4.1</code>.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Minecraft Version</th>
+              <th>Java Required</th>
+              <th>Verified Server Software</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>1.21</code>, <code>1.21.1</code>, <code>1.21.3</code> – <code>1.21.10</code></td>
+              <td>Java 21</td>
+              <td>Paper</td>
+            </tr>
+            <tr>
+              <td><code>1.21.11</code></td>
+              <td>Java 21</td>
+              <td>Paper, Folia</td>
+            </tr>
+            <tr>
+              <td><code>26.1.1</code>, <code>26.1.2</code>, <code>26.2</code>, <code>26.4</code>, <code>26.4.1</code></td>
+              <td>Java 25</td>
+              <td>Paper</td>
+            </tr>
+            <tr>
+              <td><code>26.3</code></td>
+              <td>Java 25</td>
+              <td>Paper, Folia</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="font-size:12.5px; color:var(--muted); margin-top:10px;">
+        Versions <code>1.21.2</code> and <code>26.1</code> have no Paper builds and are excluded. Runtime fallbacks for Purpur, Spigot, and Bukkit are included but not yet verified on live servers.
+      </p>
+    </section>
+
+    <section id="commands">
+      <h2>Commands &amp; Permissions</h2>
+      <p class="section-lead">Permission-filtered tab completion is included for all commands.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Command</th>
+              <th>Aliases</th>
+              <th>Permission</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>/link [gui|cancel]</code></td><td><code>/verify</code></td><td><code>raylink.link</code></td><td>Generate a code, cancel it, or open the link menu</td></tr>
+            <tr><td><code>/unlink [confirm]</code></td><td>—</td><td><code>raylink.unlink</code></td><td>Unlink your Discord account</td></tr>
+            <tr><td><code>/linkstatus [player]</code></td><td><code>/lstatus</code></td><td><code>raylink.status</code></td><td>View link status (other players: <code>raylink.admin.lookup</code>)</td></tr>
+            <tr><td><code>/plugin-info</code></td><td>—</td><td><code>raylink.info</code></td><td>Display plugin details</td></tr>
+            <tr><td><code>/server-info</code></td><td><code>/sinfo</code></td><td><code>raylink.serverinfo</code></td><td>Show online players, TPS, MSPT, and uptime</td></tr>
+            <tr><td><code>/raylink help|reload|status|gui|stats</code></td><td><code>/rl</code></td><td><code>raylink.admin.*</code></td><td>Admin utilities, config validation, and control panel</td></tr>
+            <tr><td><code>/raylink lookup|unlink|debug|export</code></td><td><code>/rl</code></td><td><code>raylink.admin.*</code></td><td>Account management, diagnostics, and CSV/JSON exports</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="install">
+      <h2>Quick Setup</h2>
+      <p class="section-lead">No required plugin dependencies. Starts safely in limited mode if no bot token is configured yet.</p>
+      <ol class="steps">
+        <li>Copy <code>RayLink-1.1+mc1.21-26.4.1.jar</code> into your server's <code>plugins/</code> directory.</li>
+        <li>Start the server once to generate <code>plugins/RayLink/config.yml</code> and <code>plugins/RayLink/lang/</code>.</li>
+        <li>In the Discord Developer Portal, enable <strong>Server Members Intent</strong> and <strong>Message Content Intent</strong> for your bot.</li>
+        <li>Fill in <code>discord.bot-token</code>, <code>discord.guild-id</code>, and channel/role IDs inside <code>config.yml</code>.</li>
+        <li>Run <code>/raylink reload</code> or restart your server, then check status with <code>/raylink debug</code>.</li>
+      </ol>
+      <div style="margin-top:18px;">
+<pre>general:
+  language: "en_US" # Built-in: en_US, es_ES
+linkguard:
+  strict-mode:
+    mode: "restrict" # restrict, grace, or kick
+storage:
+  type: "sqlite" # sqlite, mysql, or yaml
+remote-console:
+  enabled: false # Enable only after setting guild-id and admin-roles
+rewards:
+  enabled: false</pre>
+      </div>
+    </section>
+
+    <footer>
+      <span>RayLink &middot; Created by Ray &middot; Published by <a href="https://github.com/RayAstra">RayAstra</a></span>
+      <span>
+        <a href="https://github.com/RayAstra/RayLink/blob/main/CHANGELOG.md">Changelog</a> &middot;
+        <a href="https://github.com/RayAstra/RayLink/blob/main/SUPPORT.md">Support</a> &middot;
+        <a href="https://github.com/RayAstra/RayLink/blob/main/SECURITY.md">Security</a>
+      </span>
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,19 @@
+name: Support Question
+description: Ask for help configuring or troubleshooting RayLink
+title: "[Support]: "
+labels: ["question"]
+body:
+  - type: input
+    id: setup
+    attributes:
+      label: RayLink Version / MC Version / Server Software
+      placeholder: "e.g., RayLink 1.1 on Paper 26.4.1 (Java 25)"
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: How can we help?
+      description: Paste sanitized output from /raylink debug if relevant.
+    validations:
+      required: true

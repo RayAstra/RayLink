@@ -1,0 +1,24 @@
+name: Feature Request
+description: Suggest a new feature or improvement for RayLink
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Feature Summary
+      description: What would you like RayLink to add or improve?
+    validations:
+      required: true
+  - type: textarea
+    id: use-case
+    attributes:
+      label: Use Case
+      description: How would this help players or server owners?
+    validations:
+      required: true
+  - type: input
+    id: mc-version
+    attributes:
+      label: Minecraft Version / Server Software
+      placeholder: "e.g., Paper 1.21.11, Folia 26.3"
