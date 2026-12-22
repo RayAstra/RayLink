@@ -139,6 +139,8 @@ Please open a [Bug Report](https://github.com/RayAstra/RayLink/issues/new/choose
 
 Never post your Discord bot token, database password, or private server credentials in a public issue.
 
-## Credits
+## Credits & License
 
 Created by Ray. Published under [RayAstra](https://github.com/RayAstra).
+
+Copyright (c) 2026 Ray (RayAstra). **All Rights Reserved.** See [LICENSE](./LICENSE).
